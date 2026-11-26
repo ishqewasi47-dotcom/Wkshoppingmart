@@ -1,136 +1,205 @@
 <!DOCTYPE html>
-<html lang="ur" dir="ltr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WK Online Mart — Dresses, Shoes &amp; Cosmetics</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-<div class="topbar">Pure Pakistan mein Cash on Delivery available</div>
-
-<header class="site-header">
-  <div class="header-row">
-    <a href="index.html" class="brand">WK <span>Online Mart</span></a>
-    <form id="searchForm" class="search-box" role="search">
-      <input id="searchInput" type="text" placeholder="Products talaash karein...">
-      <button type="submit">Search</button>
-    </form>
-    <div class="header-actions">
-      <a id="accountLink" class="icon-link" href="login.html" title="Account">👤</a>
-      <a class="icon-link" href="cart.html" title="Cart">🛒<span id="cartCount" class="cart-count" style="display:none">0</span></a>
-      <a class="admin-mini" href="admin-login.html">Admin</a>
-    </div>
-  </div>
-  <nav class="cat-nav">
-    <div class="wrap" id="categoryNav">
-      <a href="index.html" data-cat="">Sab Products</a>
-    </div>
-  </nav>
-</header>
-
-<section class="hero">
-  <div class="wrap">
-    <div class="hero-copy">
-      <h1>Style jo aap ko suit kare</h1>
-      <p>Dresses, shoes aur cosmetics — sab ek jagah, ghar baithe order karein, cash on delivery ke sath.</p>
-      <div class="hero-cats" id="heroCats"></div>
-    </div>
-  </div>
-</section>
-
-<main class="wrap">
-  <div class="section-title">
-    <h2 id="gridTitle">Naye Products</h2>
-  </div>
-  <div class="grid" id="productGrid">
-    <p style="color:var(--ink-soft)">Loading products...</p>
-  </div>
-</main>
-
-<footer>
-  &copy; 2026 WK Online Mart. Sab rights reserved.
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-client.js"></script>
-<script src="common.js"></script>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>General Store POS</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#1b2430;--mu:#6b7785;--ac:#0f766e;--acx:#fff;--bd:#d9e0e6;--in:#fffbe0;--rd:#dc2626}
+@media(prefers-color-scheme:dark){:root{--bg:#10161c;--card:#1a232c;--tx:#e8edf2;--mu:#93a1af;--ac:#2dd4bf;--acx:#06201c;--bd:#2c3945;--in:#3a3512;--rd:#f87171;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--ac);color:var(--acx);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header b{font-size:17px}#st{font-size:12px;opacity:.9}
+nav{display:flex;gap:6px;padding:8px 10px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--bd)}
+nav button{white-space:nowrap;background:transparent;color:var(--tx);border:1px solid var(--bd)}
+nav button.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+main{padding:10px;max-width:1000px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px}
+h3{margin:0 0 8px;font-size:16px}
+input,select,button,textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--in);color:var(--tx);min-width:0}
+button{background:var(--ac);color:var(--acx);border:0;cursor:pointer;font-weight:600}
+button.g{background:transparent;color:var(--rd);border:1px solid var(--bd)}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row>input,.row>select{flex:1 1 110px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}th,td{padding:5px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+td input{width:90px}td input.w{width:140px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.stat{background:var(--bg);border-radius:8px;padding:10px}.stat small{color:var(--mu);display:block}.stat b{font-size:19px}
+.low{color:var(--rd);font-weight:700}.mu{color:var(--mu)}
+.tot{font-size:20px;font-weight:700;text-align:right;margin-top:8px}
+#login{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:9;padding:16px}
+#login .card{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px}
+.inv{max-width:360px;margin:auto}.inv h2{text-align:center;margin:0}.inv td:last-child,.inv th:last-child{text-align:right}
+video{width:100%;border-radius:8px;margin-top:8px}
+@media print{header,nav,.np{display:none!important}body{background:#fff;color:#000}.card{border:0}}
+</style></head><body>
+<div id="login"><div class="card"><h3>Login</h3><input id="lu" placeholder="Username" autocomplete="username"><input id="lp" type="password" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()"><button onclick="login()">Login</button><small class="mu">Pehli dafa: admin / 1234</small></div></div>
+<header class="np"><div><b id="sn"></b><br><span id="st"></span></div><span><span id="who"></span> <button class="g" style="background:var(--card)" onclick="logout()">Logout</button></span></header>
+<nav class="np" id="nav"></nav>
+<main id="main"></main>
 <script>
-async function loadCategories(activeSlug) {
-  const { data: cats } = await supabaseClient.from("categories").select("*").order("name");
-  const nav = document.getElementById("categoryNav");
-  const heroCats = document.getElementById("heroCats");
-  (cats || []).forEach(c => {
-    const a1 = document.createElement("a");
-    a1.href = "index.html?cat=" + encodeURIComponent(c.slug);
-    a1.textContent = c.name;
-    if (c.slug === activeSlug) a1.classList.add("active");
-    nav.appendChild(a1);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"/]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','/':'&#x2F;' }[c]));
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const num=v=>+v||0,pad=n=>String(n).padStart(2,'0'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fd=i=>i.split('-').reverse().join('/'),rs=n=>'Rs '+Math.round(n*100)/100;
+let db=LS('pos2')||{meta:{t:0,store:'KHAN CASH AND CARRY',user:'admin',pass:'1234'},dev:'',items:[{id:'i1',n:'Atta 20kg',b:'1001',p:3700,s:3800,in:10,t:0},{id:'i2',n:'Chini 1kg',b:'1002',p:170,s:180,in:50,t:0}],sales:[]};
+let tab='sale',cart=[],invBill='',rf=today(),rt=today(),stream=null,timer,syncing=false,tok=LS('pos_tok'),stMsg='';
+const cid=()=>localStorage.getItem('pos_cid')||'';
+const save=(sy=true)=>{try{localStorage.setItem('pos2',JSON.stringify(db))}catch(e){}if(sy){clearTimeout(timer);timer=setTimeout(()=>sync(false),4000)}};
+const IT=()=>db.items.filter(x=>!x.del),SA=()=>db.sales.filter(x=>!x.del),it=id=>db.items.find(x=>x.id===id);
+const sold=id=>SA().filter(x=>x.iid===id).reduce((a,x)=>a+x.qty,0),left=x=>x.in-sold(x.id);
+const nextNo=()=>db.sales.filter(x=>(x.dev||'')===db.dev).reduce((a,x)=>Math.max(a,x.no),0)+1;
+const label=(no)=>(db.dev?db.dev+'-':'')+no;
+const tabs={sale:'Sale',items:'Items / Stock',invoice:'Invoice',report:'Sale Report',settings:'Settings / Sync'};
 
-    const a2 = document.createElement("a");
-    a2.href = "index.html?cat=" + encodeURIComponent(c.slug);
-    a2.textContent = c.name;
-    heroCats.appendChild(a2);
-  });
+function login(){if($('#lu').value.trim()===db.meta.user&&$('#lp').value===db.meta.pass){$('#login').style.display='none';$('#lp').value='';render()}else alert('Username ya password ghalat hai')}
+function logout(){$('#login').style.display='flex';$('#main').innerHTML=''}
+function go(t){stopCam();tab=t;render()}
+function setSt(s){stMsg=s;$('#st').textContent=s}
+function render(){
+ $('#sn').textContent=db.meta.store;$('#who').textContent=db.meta.user;$('#st').textContent=stMsg;
+ $('#nav').innerHTML=Object.keys(tabs).map(k=>`<button class="${k===tab?'on':''}" onclick="go('${k}')">${tabs[k]}</button>`).join('');
+ $('#main').innerHTML=V[tab]();
+ if(tab==='sale'&&$('#bc'))$('#bc').focus();
 }
-
-function productCard(p) {
-  const img = p.image_url || "https://placehold.co/400x520?text=WK+Mart";
-  const outOfStock = p.stock <= 0;
-  return `
-    <div class="card">
-      <a href="product.html?id=${p.id}" class="card-img"><img src="${img}" alt="${esc(p.name)}"></a>
-      <div class="card-body">
-        <div class="card-cat">${esc(p.categories ? p.categories.name : "")}</div>
-        <div class="card-name"><a href="product.html?id=${p.id}">${esc(p.name)}</a></div>
-        <div class="card-price">${fmtPrice(p.price)}</div>
-        <div class="card-stock ${outOfStock ? "out" : ""}">${outOfStock ? "Stock khatam" : p.stock + " available"}</div>
-        <a href="product.html?id=${p.id}" class="btn btn-outline btn-sm" style="margin-top:8px">Dekhein</a>
-      </div>
-    </div>`;
+/* ---- SALE ---- */
+function addCart(x){if(!x)return;const c=cart.find(c=>c.id===x.id);if(c)c.q++;else cart.push({id:x.id,q:1,d:0});render()}
+function scan(code){const x=IT().find(x=>x.b&&x.b===String(code).trim());if(!x){alert('Barcode nahi mila: '+code);return}addCart(x)}
+function bcKey(e){if(e.key==='Enter'&&e.target.value.trim())scan(e.target.value)}
+function addSel(){addCart(it($('#sel').value))}
+function cq(i,v){cart[i].q=Math.max(0,num(v));render()}
+function cdisc(i,v){cart[i].d=num(v);render()}
+function crm(i){cart.splice(i,1);render()}
+const cartTotal=()=>cart.reduce((a,c)=>a+it(c.id).s*c.q-c.d,0);
+function saveBill(){
+ if(!cart.length)return alert('Bill khali hai');
+ for(const c of cart){const x=it(c.id);if(c.q>left(x)&&!confirm(x.n+': stock sirf '+left(x)+' hai. Phir bhi bechein?'))return}
+ const bd=num($('#bd').value),no=nextNo(),d=today(),t=Date.now();
+ cart.forEach((c,i)=>{const x=it(c.id),dis=c.d+(i===cart.length-1?bd:0);
+  db.sales.push({id:uid(),d,bill:label(no),no,dev:db.dev,iid:x.id,item:x.n,qty:c.q,disc:dis,price:x.s,total:x.s*c.q-dis,profit:(x.s-x.p)*c.q-dis,t})});
+ save();invBill=label(no);cart=[];tab='invoice';render();
 }
-
-async function loadProducts() {
-  const params = new URLSearchParams(location.search);
-  const q = params.get("q");
-  const catSlug = params.get("cat");
-  const grid = document.getElementById("productGrid");
-  const title = document.getElementById("gridTitle");
-
-  let query = supabaseClient
-    .from("products")
-    .select("*, categories(name, slug)")
-    .eq("is_active", true)
-    .order("created_at", { ascending: false });
-
-  if (q) {
-    title.textContent = `"${q}" ke natayej`;
-    query = query.ilike("name", `%${q}%`);
-  } else if (catSlug) {
-    const { data: cat } = await supabaseClient.from("categories").select("id,name").eq("slug", catSlug).maybeSingle();
-    if (cat) {
-      title.textContent = cat.name;
-      query = query.eq("category_id", cat.id);
-    }
-  } else {
-    title.textContent = "Naye Products";
-  }
-
-  const { data, error } = await query;
-  if (error) { grid.innerHTML = `<p>Products load nahi ho sake.</p>`; return; }
-  if (!data || data.length === 0) {
-    grid.innerHTML = `<div class="empty-state">Koi product nahi mila.</div>`;
-    return;
-  }
-  grid.innerHTML = data.map(productCard).join("");
+function cam(){
+ if(!('BarcodeDetector' in window)||!navigator.mediaDevices)return alert('Is device par camera scan support nahi. Scanner use karein ya barcode likhein.');
+ const det=new BarcodeDetector();
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(s=>{
+  stream=s;const v=document.createElement('video');v.srcObject=s;v.setAttribute('playsinline','');v.play();$('#camBox').appendChild(v);
+  const tm=setInterval(async()=>{if(!stream){clearInterval(tm);return}
+   try{const r=await det.detect(v);if(r.length){const c=r[0].rawValue;stopCam();clearInterval(tm);scan(c)}}catch(e){}},500);
+ }).catch(()=>alert('Camera ki ijazat nahi mili'));
 }
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+/* ---- ITEMS ---- */
+function addItem(){
+ const n=$('#in_n').value.trim(),b=$('#in_b').value.trim();if(!n)return alert('Item Name likhein');
+ if(IT().some(x=>x.n===n))return alert('Yeh item pehle se hai');
+ if(b&&IT().some(x=>x.b===b))return alert('Yeh barcode kisi aur item ka hai');
+ db.items.push({id:uid(),n,b,p:num($('#in_p').value),s:num($('#in_s').value),in:num($('#in_i').value),t:Date.now()});save();render();
+}
+function ed(id,k,v){
+ const x=it(id);
+ if(k==='n'){v=v.trim();if(!v||IT().some(y=>y.n===v&&y.id!==id)){alert('Naam khali ya duplicate hai');return render()}x.n=v}
+ else if(k==='b')x.b=v.trim();else x[k]=num(v);
+ x.t=Date.now();save();render();
+}
+function delItem(id){if(confirm('Yeh item delete karein?')){const x=it(id);x.del=true;x.t=Date.now();save();render()}}
+/* ---- INVOICE ---- */
+function showInv(){invBill=$('#ib').value.trim();render()}
+function cancelBill(){if(!confirm('Bill '+invBill+' cancel (delete) karein? Stock wapas aa jayega.'))return;
+ SA().filter(x=>x.bill.toLowerCase()===invBill.toLowerCase()).forEach(x=>{x.del=true;x.t=Date.now()});save();render()}
+function invHTML(b){
+ const r=SA().filter(x=>x.bill.toLowerCase()===b.toLowerCase());if(!r.length)return '<p class="mu">Is Bill No ka koi record nahi.</p>';
+ return `<div class="inv"><h2>${esc(db.meta.store)}</h2><p>Bill No: <b>${esc(r[0].bill)}</b><br>Date: ${fd(r[0].d)}</p><table><tr><th>Item Name</th><th>Price</th></tr>${r.map(x=>`<tr><td>${esc(x.item)} x${x.qty}</td><td>${x.total}</td></tr>`).join('')}<tr><th>TOTAL</th><th>${r.reduce((a,x)=>a+x.total,0)}</th></tr></table><p style="text-align:center">Shukriya!</p></div>`;
+}
+/* ---- REPORT ---- */
+function setR(){rf=$('#rf').value||today();rt=$('#rt').value||today();render()}
+function quick(k){const d=new Date();rt=today();if(k==='w')d.setDate(d.getDate()-6);if(k==='m')d.setDate(1);rf=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());render()}
+/* ---- SETTINGS ---- */
+function saveSet(){const u=$('#su').value.trim(),p=$('#sp').value;if(!u||!p)return alert('Username aur password zaroori hain');
+ db.meta={t:Date.now(),store:$('#ss').value.trim()||db.meta.store,user:u,pass:p};save();render();alert('Save ho gaya')}
+function saveSync(){localStorage.setItem('pos_cid',$('#sc').value.trim());db.dev=$('#sd').value.trim().toUpperCase().slice(0,3);save(false);sync(true)}
+/* ---- GOOGLE DRIVE SYNC ---- */
+function loadGis(){return new Promise((ok,no)=>{if(window.google&&google.accounts)return ok();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+async function getToken(interactive){
+ if(tok&&tok.exp>Date.now()+60000)return tok.v;
+ await loadGis();
+ return new Promise((ok,no)=>{
+  const c=google.accounts.oauth2.initTokenClient({client_id:cid(),scope:'https://www.googleapis.com/auth/drive.appdata',
+   callback:r=>{if(r.error)return no(r.error);tok={v:r.access_token,exp:Date.now()+r.expires_in*1000};localStorage.setItem('pos_tok',JSON.stringify(tok));ok(tok.v)},
+   error_callback:e=>no('Google login chahiye (Settings > Sync Ab)')});
+  c.requestAccessToken(interactive?{}:{prompt:''});
+ });
+}
+const mergeL=(a,b)=>{const m={};[...a,...b].forEach(x=>{if(!m[x.id]||x.t>m[x.id].t)m[x.id]=x});return Object.values(m)};
+async function sync(manual){
+ if(!cid())return setSt('Drive sync band (Client ID nahi)');
+ if(!navigator.onLine)return setSt('Offline: net aate hi sync hoga');
+ if(syncing)return;syncing=true;setSt('Sync ho raha hai...');
+ try{
+  const H={Authorization:'Bearer '+await getToken(manual)},API='https://www.googleapis.com/';
+  const q=encodeURIComponent("name='pos_data.json'");
+  let r=await fetch(API+'drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+q,{headers:H});
+  if(r.status===401){tok=null;localStorage.removeItem('pos_tok');throw 'Dobara Google login chahiye (Sync Ab dabayein)'}
+  if(!r.ok)throw 'Drive error '+r.status;
+  const f=(await r.json()).files,id=f[0]&&f[0].id;
+  if(id){const d=await fetch(API+'drive/v3/files/'+id+'?alt=media',{headers:H});if(!d.ok)throw 'Download error';
+   const R=await d.json();db.items=mergeL(db.items,R.items||[]);db.sales=mergeL(db.sales,R.sales||[]);if(R.meta&&R.meta.t>db.meta.t)db.meta=R.meta}
+  save(false);
+  const data=JSON.stringify({meta:db.meta,items:db.items,sales:db.sales});let u;
+  if(id)u=await fetch(API+'upload/drive/v3/files/'+id+'?uploadType=media',{method:'PATCH',headers:{...H,'Content-Type':'application/json'},body:data});
+  else{const b='pos'+uid();u=await fetch(API+'upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{...H,'Content-Type':'multipart/related; boundary='+b},
+   body:`--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:'pos_data.json',parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${data}\r\n--${b}--`})}
+  if(!u.ok)throw 'Upload error '+u.status;
+  const n=new Date();setSt('Synced '+pad(n.getHours())+':'+pad(n.getMinutes()));
+  if(!document.activeElement||!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))if($('#login').style.display==='none')render();
+ }catch(e){setSt('Sync nahi hua: '+(typeof e==='string'?e:'dobara koshish karein'))}
+ syncing=false;
+}
+window.addEventListener('online',()=>sync(false));
+window.addEventListener('offline',()=>setSt('Offline: net aate hi sync hoga'));
+setInterval(()=>sync(false),120000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+setSt(cid()?(navigator.onLine?'Drive connected':'Offline'):'Drive sync band');
+if(cid())setTimeout(()=>sync(false),1500);
 
-(async function init() {
-  const params = new URLSearchParams(location.search);
-  await loadCategories(params.get("cat"));
-  await loadProducts();
-})();
-</script>
-</body>
-</html>
+const V={
+sale(){
+ return `<div class="card"><h3>Barcode scan karein / Item chunein</h3>
+ <div class="row"><input id="bc" placeholder="Barcode scan ya likh kar Enter" inputmode="numeric" onkeydown="bcKey(event)"><button onclick="cam()">Camera Scan</button></div><div id="camBox"></div>
+ <div class="row" style="margin-top:6px"><select id="sel">${IT().map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</select><button onclick="addSel()">Add</button></div></div>
+ <div class="card scroll"><h3>Bill No ${esc(label(nextNo()))} <span class="mu">| ${fd(today())}</span></h3>
+ ${cart.length?`<table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Discount (Rs)</th><th>Total</th><th></th></tr>${cart.map((c,i)=>{const x=it(c.id);return `<tr><td>${esc(x.n)}</td><td><input type="number" min="0" value="${c.q}" onchange="cq(${i},this.value)"></td><td>${x.s}</td><td><input type="number" min="0" value="${c.d||''}" onchange="cdisc(${i},this.value)"></td><td>${x.s*c.q-c.d}</td><td><button class="g" onclick="crm(${i})">X</button></td></tr>`}).join('')}</table>
+ <div class="row" style="margin-top:8px"><input id="bd" type="number" min="0" placeholder="Poore bill par discount (Rs)"></div>
+ <div class="tot">Total: ${rs(cartTotal())}</div><button style="width:100%;margin-top:8px;padding:12px" onclick="saveBill()">Bill Save karein</button>`:'<p class="mu">Bill khali hai. Barcode scan karein ya item add karein.</p>'}</div>`;
+},
+items(){
+ return `<div class="card"><h3>Naya Item</h3><div class="row"><input id="in_n" placeholder="Item Name"><input id="in_b" placeholder="Barcode"><input id="in_p" type="number" placeholder="Purchase Price"><input id="in_s" type="number" placeholder="Sale Price"><input id="in_i" type="number" placeholder="Stock In"><button onclick="addItem()">Add</button></div></div>
+ <div class="card scroll"><table><tr><th>Item Name</th><th>Barcode</th><th>Purchase</th><th>Sale</th><th>Profit</th><th>Stock In</th><th>Sold</th><th>Stock Left</th><th></th></tr>
+ ${IT().map(x=>{const l=left(x),i=`'${x.id}'`;return `<tr><td><input class="w" value="${esc(x.n)}" onchange="ed(${i},'n',this.value)"></td><td><input value="${esc(x.b)}" onchange="ed(${i},'b',this.value)"></td><td><input type="number" value="${x.p}" onchange="ed(${i},'p',this.value)"></td><td><input type="number" value="${x.s}" onchange="ed(${i},'s',this.value)"></td><td>${x.s-x.p}</td><td><input type="number" value="${x.in}" onchange="ed(${i},'in',this.value)"></td><td>${sold(x.id)}</td><td class="${l<=5?'low':''}">${l}</td><td><button class="g" onclick="delItem(${i})">X</button></td></tr>`}).join('')}</table>
+ <p class="mu">Stock Left 5 ya kam ho to laal ho jata hai. Naya maal aaye to Stock In barha dein.</p></div>`;
+},
+invoice(){
+ return `<div class="card np"><div class="row"><input id="ib" placeholder="Bill No (jaise 1 ya A-1)" value="${esc(invBill)}"><button onclick="showInv()">Bill Dikhayein</button>${invBill?' <button onclick="print()">Print</button><button class="g" onclick="cancelBill()">Bill Cancel</button>':''}</div></div><div class="card">${invBill?invHTML(invBill):'<p class="mu">Bill No likhein.</p>'}</div>`;
+},
+report(){
+ const S=SA(),R=S.filter(x=>x.d>=rf&&x.d<=rt),T=S.filter(x=>x.d===today());
+ const sum=(a,k)=>a.reduce((s,x)=>s+x[k],0),bills=a=>new Set(a.map(x=>x.bill)).size,days={},its={};
+ R.forEach(x=>{const d=days[x.d]=days[x.d]||{s:0,p:0,b:new Set()};d.s+=x.total;d.p+=x.profit;d.b.add(x.bill);
+  const m=its[x.iid]=its[x.iid]||{n:(it(x.iid)||{n:x.item}).n,q:0,s:0,p:0};m.q+=x.qty;m.s+=x.total;m.p+=x.profit});
+ return `<div class="card"><h3>Aaj (Today)</h3><div class="stats"><div class="stat"><small>Today Sale</small><b>${rs(sum(T,'total'))}</b></div><div class="stat"><small>Today Profit</small><b>${rs(sum(T,'profit'))}</b></div><div class="stat"><small>Bills</small><b>${bills(T)}</b></div></div></div>
+ <div class="card"><h3>Sale Report</h3><div class="row np"><input id="rf" type="date" value="${rf}" onchange="setR()"><input id="rt" type="date" value="${rt}" onchange="setR()"></div>
+ <div class="row np" style="margin:6px 0"><button onclick="quick('t')">Aaj</button><button onclick="quick('w')">7 din</button><button onclick="quick('m')">Is mahine</button><button onclick="print()">Print</button></div>
+ <p class="mu">${fd(rf)} se ${fd(rt)} tak</p>
+ <div class="stats"><div class="stat"><small>Total Sale</small><b>${rs(sum(R,'total'))}</b></div><div class="stat"><small>Total Profit</small><b>${rs(sum(R,'profit'))}</b></div><div class="stat"><small>Bills</small><b>${bills(R)}</b></div><div class="stat"><small>Items Sold (qty)</small><b>${sum(R,'qty')}</b></div></div></div>
+ <div class="card scroll"><h3>Din ke hisaab se</h3><table><tr><th>Date</th><th>Bills</th><th>Total Sale</th><th>Profit</th></tr>${Object.keys(days).sort().map(d=>`<tr><td>${fd(d)}</td><td>${days[d].b.size}</td><td>${days[d].s}</td><td>${days[d].p}</td></tr>`).join('')||'<tr><td colspan=4 class="mu">Koi sale nahi</td></tr>'}</table></div>
+ <div class="card scroll"><h3>Item ke hisaab se</h3><table><tr><th>Item</th><th>Qty</th><th>Sale</th><th>Profit</th></tr>${Object.values(its).map(m=>`<tr><td>${esc(m.n)}</td><td>${m.q}</td><td>${m.s}</td><td>${m.p}</td></tr>`).join('')||'<tr><td colspan=4 class="mu">Koi sale nahi</td></tr>'}</table></div>
+ <div class="card scroll"><h3>Kam stock wale items</h3><table><tr><th>Item</th><th>Left</th></tr>${IT().filter(x=>left(x)<=5).map(x=>`<tr><td>${esc(x.n)}</td><td class="low">${left(x)}</td></tr>`).join('')||'<tr><td colspan=2 class="mu">Sab theek hai</td></tr>'}</table></div>`;
+},
+settings(){
+ return `<div class="card"><h3>Dukaan aur Login</h3><div class="row"><input id="ss" value="${esc(db.meta.store)}" placeholder="Dukaan ka naam"><input id="su" value="${esc(db.meta.user)}" placeholder="Username"><input id="sp" type="password" value="${esc(db.meta.pass)}" placeholder="Password"><button onclick="saveSet()">Save</button></div></div>
+ <div class="card"><h3>Google Drive Sync</h3><p class="mu">Status: ${esc(stMsg)}<br>Data pehle device par save hota hai (offline chalta hai), net aane par Drive se merge ho kar sab devices par aa jata hai.</p>
+ <div class="row"><input id="sc" value="${esc(cid())}" placeholder="Google Client ID"><input id="sd" value="${esc(db.dev)}" maxlength="3" placeholder="Device code (A, B...)><button onclick="saveSync()">Save aur Sync Ab</button></div>
+ <p class="mu">Har device ka Device code alag rakhein, taa k Bill No (A-1, B-1) takrayein nahi.</p></div>`;
+}};
+</script></body></html>
